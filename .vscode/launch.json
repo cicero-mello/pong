@@ -1,0 +1,20 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Pong (DesktopVK)",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/Platforms/DesktopVK/Pong.DesktopVK.csproj",
+            "preLaunchTask": "Build: DesktopVK"
+        }
+        ,
+        {
+            "name": "Pong (WindowsDX12)",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/Platforms/WindowsDX12/Pong.WindowsDX12.csproj",
+            "preLaunchTask": "Build: WindowsDX12"
+        }
+    ]
+}
