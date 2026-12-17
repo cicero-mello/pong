@@ -21,6 +21,20 @@ public class MotionBall(
 
     public Rectangle Bounds => Hitbox.From(Position, texture);
 
+    // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+    public void Update(float frameDeltaSeconds)
+    {
+        Position += Velocity * frameDeltaSeconds;
+    }
+
+    public void Draw(SpriteBatch spriteBatch)
+    {
+        spriteBatch.Draw(texture, Position, Color.White);
+    }
+
+    // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
     public void Start(
         HorizontalDirection horizontalDirection = HorizontalDirection.Right,
         Vector2? position = null
@@ -67,17 +81,5 @@ public class MotionBall(
     public void SetVelocity(Vector2 velocity)
     {
         Velocity = velocity;
-    }
-
-    // -- -- -- -- -- -- -- -- -- -- -- -- -- --
-
-    public void Update(float frameDeltaSeconds)
-    {
-        Position += Velocity * frameDeltaSeconds;
-    }
-
-    public void Draw(SpriteBatch spriteBatch)
-    {
-        spriteBatch.Draw(texture, Position, Color.White);
     }
 }

@@ -19,18 +19,20 @@ public class Bat(
     public Rectangle Bounds => Hitbox.From(Position, Texture);
     public float CenterY => Position.Y + (Texture.Height / 2f);
 
+    // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+    public void Draw(SpriteBatch spriteBatch)
+    {
+        spriteBatch.Draw(Texture, Position, Color.White);
+    }
+
+    // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
     public void Move(VerticalDirection direction, float frameDeltaSeconds, Rectangle screen)
     {
         float nextY = Position.Y + ((int)direction * speed * frameDeltaSeconds);
         float clampedY = MathHelper.Clamp(nextY, 0, screen.Height - Texture.Height);
 
         Position = new Vector2(Position.X, clampedY);
-    }
-
-    // -- -- -- -- -- -- -- -- -- -- -- -- -- --
-
-    public void Draw(SpriteBatch spriteBatch)
-    {
-        spriteBatch.Draw(Texture, Position, Color.White);
     }
 }

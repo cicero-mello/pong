@@ -9,8 +9,7 @@ public class Game1 : Game
 {
     private readonly GraphicsDeviceManager _graphics;
     private SpriteBatch _spriteBatch;
-
-    private GameplayScreen _gameplayScreen;
+    private ScreenManager _screenManager;
 
     public Game1()
     {
@@ -22,21 +21,17 @@ public class Game1 : Game
     protected override void LoadContent()
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
-        Rectangle screen = GraphicsDevice.Viewport.Bounds;
+        _screenManager = new ScreenManager(Content, GraphicsDevice);
 
-        _gameplayScreen = new GameplayScreen();
-        _gameplayScreen.LoadContent(Content, screen);
+        ShowMenu();
     }
 
     protected override void Update(GameTime gameTime)
     {
-        Rectangle screen = GraphicsDevice.Viewport.Bounds;
         KeyboardState keyboard = Keyboard.GetState();
-        GamePadState gamePad = GamePad.GetState(PlayerIndex.One);
         float frameDeltaSeconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-        HandleExitGame(keyboard, gamePad);
-        _gameplayScreen.Update(frameDeltaSeconds, keyboard, screen);
+        _screenManager.Update(frameDeltaSeconds, keyboard);
 
         base.Update(gameTime);
     }
@@ -46,18 +41,18 @@ public class Game1 : Game
         GraphicsDevice.Clear(Color.Black);
         _spriteBatch.Begin();
 
-        _gameplayScreen.Draw(_spriteBatch, GraphicsDevice.Viewport.Bounds);
+        _screenManager.Draw(_spriteBatch);
 
         _spriteBatch.End();
         base.Draw(gameTime);
     }
 
-    private void HandleExitGame(KeyboardState keyboard, GamePadState gamePad)
+    private void ShowMenu()
     {
-        bool isBackPressed = gamePad.Buttons.Back == ButtonState.Pressed;
-        bool isEscapePressed = keyboard.IsKeyDown(Keys.Escape);
-        bool shouldExitGame = isBackPressed || isEscapePressed;
-
-        if (shouldExitGame) Exit();
+        MenuScreen menu = new([
+            new MenuScreenItem("Start", () => _screenManager.ChangeScreen(new GameplayScreen(ShowMenu))),
+            new MenuScreenItem("Quit", Exit)
+        ]);
+        _screenManager.ChangeScreen(menu);
     }
 }

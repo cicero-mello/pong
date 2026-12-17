@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -8,8 +9,9 @@ using Pong.Utils;
 
 namespace Pong.Screens;
 
-public class GameplayScreen
+public class GameplayScreen(Action onBackToMenu) : IScreen
 {
+    private readonly KeyboardTracker _keyboardTracker = new KeyboardTracker();
     private Texture2D _batTexture;
     private Texture2D _ballTexture;
     private SpriteFont _scoreFont;
@@ -20,6 +22,8 @@ public class GameplayScreen
 
     private int _leftScore;
     private int _rightScore;
+
+    // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
 
     public void LoadContent(ContentManager content, Rectangle screen)
     {
@@ -38,14 +42,16 @@ public class GameplayScreen
 
     public void Update(float frameDeltaSeconds, KeyboardState keyboard, Rectangle screen)
     {
+        _keyboardTracker.Update(keyboard);
+        _motionBall.Update(frameDeltaSeconds);
+
         UpdateBat(_leftBat, keyboard, Keys.W, Keys.S, frameDeltaSeconds, screen);
         UpdateBat(_rightBat, keyboard, Keys.Up, Keys.Down, frameDeltaSeconds, screen);
-
-        _motionBall.Update(frameDeltaSeconds);
 
         HandleBallHitVerticalBounds(screen);
         HandleGoal(screen);
         HandleBatHitBall();
+        HandleBackToMenu();
     }
 
     public void Draw(SpriteBatch spriteBatch, Rectangle screen)
@@ -57,6 +63,8 @@ public class GameplayScreen
         _rightBat.Draw(spriteBatch);
         _motionBall.Draw(spriteBatch);
     }
+
+    // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
 
     private Vector2 GetBallCenter(Rectangle screen)
     {
@@ -150,5 +158,11 @@ public class GameplayScreen
         float verticalVelocity = (ballCenterY - bat.CenterY) * 6f;
 
         return new Vector2(reboundedX, verticalVelocity);
+    }
+
+    private void HandleBackToMenu()
+    {
+        bool isEscPressed = _keyboardTracker.JustPressed(Keys.Escape);
+        if (isEscPressed) onBackToMenu();
     }
 }
