@@ -30,7 +30,7 @@ public class MenuScreen(MenuScreenItem[] options) : IScreen
 
     public void Draw(SpriteBatch spriteBatch, Rectangle screen)
     {
-        DrawCenteredText(spriteBatch, "PONG", screen.Width, 100f, Color.White);
+        DrawCenteredText(spriteBatch, "PONG", screen, 100f, Color.White);
 
         float startY = screen.Height / 2f;
         for (int i = 0; i < options.Length; i++)
@@ -39,7 +39,7 @@ public class MenuScreen(MenuScreenItem[] options) : IScreen
             string label = isSelected ? $"> {options[i].Text} <" : options[i].Text;
             Color color = isSelected ? Color.White : Color.Gray;
 
-            DrawCenteredText(spriteBatch, label, screen.Width, startY + (i * 50f), color);
+            DrawCenteredText(spriteBatch, label, screen, startY + (i * 50f), color);
         }
     }
 
@@ -66,10 +66,10 @@ public class MenuScreen(MenuScreenItem[] options) : IScreen
         if (confirm) options[_selectedOptionIndex].Action();
     }
 
-    private void DrawCenteredText(SpriteBatch spriteBatch, string text, int screenWidth, float y, Color color)
+    private void DrawCenteredText(SpriteBatch spriteBatch, string text, Rectangle screen, float y, Color color)
     {
         Vector2 size = _font.MeasureString(text);
-        Vector2 position = new((screenWidth - size.X) / 2f, y);
-        spriteBatch.DrawString(_font, text, position, color);
+        float x = Alignment.CenteredHorizontallyIn(screen, size.X);
+        spriteBatch.DrawString(_font, text, new Vector2(x, y), color);
     }
 }

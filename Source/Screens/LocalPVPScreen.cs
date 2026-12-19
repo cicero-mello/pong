@@ -10,7 +10,7 @@ using Pong.Utils;
 
 namespace Pong.Screens;
 
-public class GameplayScreen(Action onBackToMenu) : IScreen
+public class LocalPVPScreen(Action onBackToMenu) : IScreen
 {
     private readonly KeyboardTracker _keyboardTracker = new();
     private Texture2D _batTexture;
@@ -25,6 +25,8 @@ public class GameplayScreen(Action onBackToMenu) : IScreen
     private int _leftScore;
     private int _rightScore;
 
+    private const int ScreenPadding = 20;
+
     // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
 
     public void LoadContent(ContentManager content, Rectangle screen)
@@ -34,12 +36,18 @@ public class GameplayScreen(Action onBackToMenu) : IScreen
         _scoreFont = content.Load<SpriteFont>("Fonts/Score");
         _hitSound = content.Load<SoundEffect>("hit");
 
-        float initialBatY = (screen.Height - _batTexture.Height) / 2f;
-        _leftBat = new Bat(_batTexture, new Vector2(20f, initialBatY));
-        _rightBat = new Bat(_batTexture, new Vector2(screen.Width - 20f - _batTexture.Width, initialBatY));
+        float initialBatY = (screen.Height - _batTexture.Height) / 2;
+        _leftBat = new Bat(_batTexture, new Vector2(ScreenPadding, initialBatY));
+        _rightBat = new Bat(
+            _batTexture,
+            new Vector2(screen.Width - ScreenPadding - _batTexture.Width, initialBatY)
+        );
 
-        Vector2 ballCenter = GetBallCenter(screen);
-        _motionBall = new MotionBall(_ballTexture, ballCenter);
+        Vector2 centeredBallPosition = Alignment.CenteredIn(
+            screen,
+            new Vector2(_ballTexture.Width, _ballTexture.Height)
+        );
+        _motionBall = new MotionBall(_ballTexture, centeredBallPosition);
         _motionBall.Start(HorizontalDirection.Right);
     }
 
@@ -59,8 +67,8 @@ public class GameplayScreen(Action onBackToMenu) : IScreen
 
     public void Draw(SpriteBatch spriteBatch, Rectangle screen)
     {
-        DrawVerticalDivider(spriteBatch, screen);
         DrawScore(spriteBatch, screen);
+        DrawVerticalDivider(spriteBatch, screen);
 
         _leftBat.Draw(spriteBatch);
         _rightBat.Draw(spriteBatch);
@@ -69,33 +77,34 @@ public class GameplayScreen(Action onBackToMenu) : IScreen
 
     // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
 
-    private Vector2 GetBallCenter(Rectangle screen)
-    {
-        return new Vector2(
-            screen.Width - _ballTexture.Width,
-            screen.Height - _ballTexture.Height
-        ) / 2f;
-    }
-
     private void DrawVerticalDivider(SpriteBatch spriteBatch, Rectangle screen)
     {
-        int middleScreenX = screen.Width / 2;
-        for (int y = 5; y < screen.Height; y += 20) spriteBatch.Draw(
+        int dotSize = 4;
+        int dotGap = 20;
+        DrawArena.VerticalDivider(
             _ballTexture,
-            new Rectangle(middleScreenX - 4, y, 8, 8),
-            Color.White * 0.2f
+            Color.White * 0.2f,
+            screen,
+            dotSize,
+            dotGap,
+            spriteBatch
         );
     }
 
     private void DrawScore(SpriteBatch spriteBatch, Rectangle screen)
     {
         string score = $"{_leftScore}    {_rightScore}";
-        Vector2 scoreSize = _scoreFont.MeasureString(score);
-        Vector2 scorePosition = new((screen.Width - scoreSize.X) / 2f, 20f);
-        spriteBatch.DrawString(_scoreFont, score, scorePosition, Color.White);
+        DrawText.CenteredHorizontally(
+            score,
+            _scoreFont,
+            Color.White,
+            screen,
+            ScreenPadding,
+            spriteBatch
+        );
     }
 
-    private static void UpdateBat(
+    private void UpdateBat(
         Bat bat,
         KeyboardState keyboard,
         Keys upKey,
@@ -128,13 +137,15 @@ public class GameplayScreen(Action onBackToMenu) : IScreen
 
     private void HandleGoal(Rectangle screen)
     {
-        Vector2 ballCenter = GetBallCenter(screen);
+        Vector2 centeredBallPosition = Alignment.CenteredIn(
+            screen, new Vector2(_ballTexture.Width, _ballTexture.Height)
+        );
 
         bool rightScored = _motionBall.Position.X < -_ballTexture.Width;
         if (rightScored)
         {
             _rightScore++;
-            _motionBall.Start(HorizontalDirection.Left, ballCenter);
+            _motionBall.Start(HorizontalDirection.Left, centeredBallPosition);
             _hitSound.Play(1f, 0.5f, 0f);
             return;
         }
@@ -143,7 +154,7 @@ public class GameplayScreen(Action onBackToMenu) : IScreen
         if (leftScored)
         {
             _leftScore++;
-            _motionBall.Start(HorizontalDirection.Right, ballCenter);
+            _motionBall.Start(HorizontalDirection.Right, centeredBallPosition);
             _hitSound.Play(1f, 0.5f, 0f);
         }
     }
@@ -179,7 +190,7 @@ public class GameplayScreen(Action onBackToMenu) : IScreen
     private Vector2 CalculateReboundVelocity(Bat bat)
     {
         float reboundedX = -_motionBall.Velocity.X * 1.05f;
-        float ballCenterY = _motionBall.Position.Y + (_ballTexture.Height / 2f);
+        float ballCenterY = _motionBall.Bounds.Center.Y;
         float verticalVelocity = (ballCenterY - bat.CenterY) * 6f;
 
         return new Vector2(reboundedX, verticalVelocity);
